@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="publico" data-ver="20261213000000">
+<html lang="es" data-modo="publico" data-ver="20261213000500">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -125,18 +125,6 @@ button:active{transform:scale(.97)}
 .adj{display:inline-block;margin-top:4px;min-height:28px;padding:2px 10px;border:1px dashed color-mix(in srgb,var(--mag) 45%,var(--line));background:transparent;color:var(--mag);border-radius:4px;font-size:12.5px;font-weight:600}
 .adj:hover{background:var(--mag-soft)}.adj.on{border-style:solid;background:var(--mag-soft)}
 .adjed{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.adjed .dinp input{width:120px;min-height:38px}
-.mock{margin-top:18px;border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--card)}
-.mock .mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;margin-bottom:10px}
-.mock .mh b{color:var(--mag)}.mock .mh span{font-size:13px;color:var(--mut)}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.mgrid:not(:empty){margin-bottom:10px}
-.mth{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
-.mth img{width:100%;height:100%;object-fit:contain;display:block}
-.mth button{position:absolute;top:6px;right:6px;min-height:32px;width:32px;padding:0;border-radius:50%;border:0;background:rgba(0,45,92,.85);color:#fff;font-size:18px;line-height:1}
-.mdrop{display:flex;align-items:center;gap:12px;margin:0;padding:14px;border:2px dashed color-mix(in srgb,var(--mag) 40%,var(--line));border-radius:4px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mut);transition:background .15s,border-color .15s}
-.mdrop svg{width:30px;height:30px;flex:none;color:var(--mag)}.mdrop b{color:var(--ink)}
-.mdrop:hover,.mock.over .mdrop{background:var(--mag-soft);border-color:var(--mag)}
-.mock.full .mdrop{display:none}
-.mdrop:focus-within{outline:3px solid color-mix(in srgb,var(--mag) 55%,transparent)}
 .bank{margin-top:12px;border-radius:6px;padding:14px 16px;font-size:14px;border:1px solid var(--line);border-left:4px solid var(--mag);background:var(--soft)}
 .bank .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.bank .bh b{color:var(--mag)}
 .bank dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0}.bank dt{color:var(--mut)}.bank dd{margin:0;font-weight:600}
@@ -275,9 +263,6 @@ dialog::backdrop{background:rgba(3,20,40,.65)}
  .bank dl{grid-template-columns:minmax(0,1fr);gap:0}
  .bank dt{margin-top:6px}
  .bank .clabe{font-size:15px;word-break:break-all}
- .mock{padding:12px}
- .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .mdrop{padding:12px}
  .row{gap:8px}
  .row .ghost{flex:1 1 100%;min-height:48px}
  .lh input{max-width:none;width:100%}
@@ -299,7 +284,7 @@ dialog::backdrop{background:rgba(3,20,40,.65)}
 
 /* ---------- Botones Dessa: aristas rectas y el corte diagonal de la A ---------- */
 :root{--btn:light-dark(#002d5c,#1457a0)}
-button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes,.mock,.mdrop{border-radius:2px!important}
+button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-radius:2px!important}
 /* categorías: pestañas de texto */
 .prods{gap:0;border-bottom:2px solid var(--line);margin-bottom:22px}
 .prods button,.prods button:hover{border:0;background:transparent;box-shadow:none;color:var(--mut);min-height:48px;border-bottom:4px solid transparent;margin-bottom:-2px;font-size:16px}
@@ -437,18 +422,7 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes,.mock,.
 
   <div class="f" style="margin-top:14px"><label for="notas">Notas</label><textarea id="notas"></textarea></div>
 
-  <div class="mock" id="mock">
-    <div class="mh"><b>Mockup del producto</b><span>Opcional · sale en el PDF · hasta 4 imágenes</span></div>
-    <div class="mgrid" id="mGrid"></div>
-    <label class="mdrop" id="mDrop" for="mFile">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
-      <span><b>Subir imagen</b> o arrástrala aquí · también puedes pegarla con Ctrl+V</span>
-    </label>
-    <input type="file" id="mFile" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-  </div>
-
   <div class="notes">
-    <p><b>Se requiere el 50% de anticipo</b> para apartar el pedido.</p>
     <p>Precios sujetos a disponibilidad al confirmar.</p>
   </div>
 
@@ -588,12 +562,11 @@ let cots=store.get('cotizaciones',[]), peds=store.get('pedidos',[]);
     const M={'caja-rect-40x60':['Caja rectangular 40 × 60 cm',700],'caja-rect-50x70':['Caja rectangular 50 × 70 cm',800],'caja-red-50':['Caja redonda 50 cm',750],'caja-red-60':['Caja redonda 60 cm',850],'caja-red-80':['Caja redonda 80 cm',1100],'caja-gir-60':['Caja giratoria 60 cm',1850],'acr-transp':['Acrílico transparente 3 mm',1200],'acr-blanco':['Acrílico blanco 3 mm',1250],'acr-negro':['Acrílico negro 3 mm',1250],alucobond:['Alucobond',1200]};
     old.forEach(o=>{const c=o.cliente||{},it=Object.entries(o.items||{}).filter(([k,q])=>M[k]&&q>0).map(([k,q])=>({desc:M[k][0],detail:k.startsWith('caja')?'Para anuncio luminoso':'Lámina',q,total:M[k][1]*q}));
       if(!it.length||cots.some(x=>x.folio===o.folio))return;
-      cots.push({id:String(o.id),fecha:o.fecha,act:o.actualizada||'',folio:o.folio,cliente:{n:c.nombre||'',co:c.negocio||'',pob:c.poblacion||'',tel:c.telefono||''},notas:o.notas||'',items:it,iva:false,vig:o.vigencia||15,mockups:[],desc:null,pedido:null})});
+      cots.push({id:String(o.id),fecha:o.fecha,act:o.actualizada||'',folio:o.folio,cliente:{n:c.nombre||'',co:c.negocio||'',pob:c.poblacion||'',tel:c.telefono||''},notas:o.notas||'',items:it,iva:false,vig:o.vigencia||15,desc:null,pedido:null})});
     ordenar();if(store.set('cotizaciones',cots))store.set('migrado',true);
   }catch(e){}
 })();
 let curId=st.curId||null;
-let mocks=store.get('mock',[]);  // imágenes del mockup: {src,w,h,fmt}
 if(st.cli){$('cName').value=st.cli.n||'';$('cPob').value=st.cli.pob||'';$('notas').value=st.notas||'';$('cCo').value=st.cli.co||'';$('cTel').value=st.cli.tel||''}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -626,9 +599,7 @@ function renderQuote(fresh){
   $('totals').innerHTML = `<div><span>Subtotal</span><span>${mx(t.sub)}</span></div>`
     +(t.desc?`<div class="dsc"><span>Descuento${t.dl}</span><span>−${mx(t.desc)}</span></div>`:'')
     +($('iva').checked?`<div><span>IVA 16%</span><span>${mx(t.iva)}</span></div>`:'')
-    +`<div class="g"><span>Total</span><span>${mx(t.tot)}</span></div>`
-    +`<div class="a"><span>Anticipo 50%</span><span>${mx(t.ant)}</span></div>`
-    +`<div class="s"><span>Saldo contra entrega</span><span>${mx(t.sal)}</span></div>`;
+    +`<div class="g"><span>Total</span><span>${mx(t.tot)}</span></div>`;
   const rec=curId&&cots.find(c=>c.id===curId), ped=rec&&pedDe(rec);
   $('editing').hidden=!rec;
   if(rec)$('editing').innerHTML=ped?`La cotización <b>${esc(rec.folio)}</b> ya es el pedido <b>${esc(ped.num)}</b>. Si guardas, se crea una cotización nueva.`
@@ -645,7 +616,7 @@ function save(){
       cli:{n:$('cName').value,co:$('cCo').value,tel:$('cTel').value,pob:$('cPob').value},curId,desc};
   store.set('settings',st); store.set('items',items);
 }
-function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim(),pob:$('cPob').value.trim()},notas:$('notas').value.trim(),items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15,mockups:mocks.slice(),desc:desc.v>0?{...desc}:null}}
+function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim(),pob:$('cPob').value.trim()},notas:$('notas').value.trim(),items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15,desc:desc.v>0?{...desc}:null}}
 const normal=s=>String(s||'').trim().toLowerCase();
 // ¿La cotización en pantalla es otra distinta a la que se abrió/guardó? Entonces no se debe sobrescribir.
 function esOtra(rec,d){return !rec||!!pedDe(rec)||(normal(d.cliente.n)!==normal(rec.cliente.n))||(normal(d.cliente.co)!==normal(rec.cliente.co))}
@@ -667,10 +638,10 @@ function abrirCot(id){
   items=c.items.map(i=>({...i}));curId=c.id;
   $('folio').value=c.folio;$('cName').value=c.cliente.n||'';$('cCo').value=c.cliente.co||'';$('cTel').value=c.cliente.tel||'';$('cPob').value=c.cliente.pob||'';$('notas').value=c.notas||'';
   $('iva').checked=!!c.iva;$('vig').value=c.vig||15;
-  setMocks(c.mockups||[]); desc=c.desc?{...c.desc}:{t:'%',v:0}; renderDesc();
+  desc=c.desc?{...c.desc}:{t:'%',v:0}; renderDesc();
   save();renderQuote();location.hash='cotizar';scrollTo(0,0);toast(`Abriste ${c.folio}`);
 }
-function limpiar(){items=[];curId=null;setMocks([]);desc={t:'%',v:0};renderDesc();['cName','cCo','cTel','cPob','notas'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
+function limpiar(){items=[];curId=null;desc={t:'%',v:0};renderDesc();['cName','cCo','cTel','cPob','notas'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
 
 document.querySelectorAll('.prods button').forEach(b=>b.addEventListener('click',()=>{qty[prod]=+$('qty').value||0;prod=b.dataset.p;$('qty').value=qty[prod];renderCfg()}));
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel[s.dataset.k]=b.dataset.v;renderCfg()}));
@@ -717,51 +688,10 @@ $('waBtn').addEventListener('click',()=>{
   const L=[`*Cotización ${d.folio} — DESSA*`,' ',c.n&&'Cliente: '+c.n,c.co&&'Empresa: '+c.co,c.pob&&'Población: '+c.pob,c.tel&&'Contacto: '+c.tel,' ',
     ...d.items.map(i=>`• ${i.q} × ${i.desc} — ${mx(i.total)}`),' ',
     `Subtotal: ${mx(t.sub)}`,t.desc&&`Descuento${t.dl}: -${mx(t.desc)}`,d.iva&&`IVA 16%: ${mx(t.iva)}`,`*Total: ${mx(t.tot)}*`,
-    `Anticipo 50%: ${mx(t.ant)}`,`Saldo a la entrega: ${mx(t.sal)}`,d.notas&&'\nNotas: '+d.notas];
+    d.notas&&'\nNotas: '+d.notas];
   window.open(`https://wa.me/${WHATSAPP}?text=`+encodeURIComponent(L.filter(Boolean).join('\n')),'_blank','noopener');
 });
 $('toPed').addEventListener('click',()=>{const rec=guardarCot(true);if(rec)dialogoPago('pedido',rec)});
-
-/* ---------- Mockups ---------- */
-const MAXM=4;
-function setMocks(l){mocks=l;try{store.set('mock',mocks)}catch(e){}renderMocks()}
-function renderMocks(){
-  $('mGrid').innerHTML=mocks.map((m,i)=>`<div class="mth"><img src="${m.src}" alt="Mockup ${i+1}"><button type="button" data-mi="${i}" aria-label="Quitar mockup ${i+1}">×</button></div>`).join('');
-  $('mock').classList.toggle('full',mocks.length>=MAXM);
-}
-// Reduce la imagen (máx. 1400 px) para que el PDF y el guardado sean ligeros; fondo blanco para PNG transparentes
-async function prepararImagen(file){
-  const url=URL.createObjectURL(file);
-  try{
-    const img=new Image(); img.src=url; await img.decode();
-    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)), w=Math.round(img.naturalWidth*k), hh=Math.round(img.naturalHeight*k);
-    const c=document.createElement('canvas'); c.width=w; c.height=hh; const g=c.getContext('2d');
-    g.fillStyle='#fff'; g.fillRect(0,0,w,hh); g.drawImage(img,0,0,w,hh);
-    return {src:c.toDataURL('image/jpeg',.85),w,h:hh,fmt:'JPEG'};
-  }finally{URL.revokeObjectURL(url)}
-}
-async function agregarMocks(files){
-  const imgs=[...files].filter(f=>/^image\//.test(f.type));
-  if(!imgs.length){toast('Elige una imagen (PNG, JPG o WebP)');return}
-  const libres=MAXM-mocks.length;
-  if(libres<=0){toast(`Máximo ${MAXM} imágenes`);return}
-  const nuevas=[];
-  for(const f of imgs.slice(0,libres)){try{nuevas.push(await prepararImagen(f))}catch(e){toast(`No se pudo leer ${f.name}`)}}
-  if(!nuevas.length)return;
-  setMocks(mocks.concat(nuevas));
-  toast(imgs.length>libres?`Se agregaron ${nuevas.length}; el máximo es ${MAXM}`:`Mockup agregado${nuevas.length>1?'s':''}`);
-}
-$('mFile').addEventListener('change',()=>{const f=$('mFile').files;if(f.length)agregarMocks(f);$('mFile').value=''});
-$('mGrid').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;const l=mocks.slice();l.splice(+b.dataset.mi,1);setMocks(l);toast('Mockup quitado')});
-['dragenter','dragover'].forEach(ev=>$('mock').addEventListener(ev,e=>{e.preventDefault();$('mock').classList.add('over')}));
-['dragleave','drop'].forEach(ev=>$('mock').addEventListener(ev,e=>{e.preventDefault();if(ev==='dragleave'&&$('mock').contains(e.relatedTarget))return;$('mock').classList.remove('over')}));
-$('mock').addEventListener('drop',e=>{if(e.dataTransfer.files.length)agregarMocks(e.dataTransfer.files)});
-document.addEventListener('paste',e=>{
-  if($('vCotizar').hidden)return;
-  const f=[...(e.clipboardData?.files||[])].filter(x=>/^image\//.test(x.type));
-  if(f.length){e.preventDefault();agregarMocks(f)}
-});
-renderMocks();
 
 /* ---------- Listas ---------- */
 const acc=(act,id,txt,cls)=>`<button class="sm ${cls||''}" data-act="${act}" data-id="${esc(id)}">${txt}</button>`;
@@ -826,10 +756,10 @@ function dialogoPago(modo,obj){
   ctx={modo,obj,pend};
   $('dlgT').textContent=modo==='pedido'?'Convertir en pedido':'Registrar pago';
   $('dlgSub').textContent=modo==='pedido'?`${obj.folio} · ${obj.cliente.n||'Sin nombre'} · Total ${mx(total)}`:`${obj.num} · ${obj.cliente.n||'Sin nombre'} · Saldo ${mx(pend)}`;
-  $('pMontoL').textContent=modo==='pedido'?'Anticipo recibido':'Monto recibido';
-  const sug=modo==='pedido'?r2(total*.5):pend;
+  $('pMontoL').textContent=modo==='pedido'?'Pago recibido (opcional)':'Monto recibido';
+  const sug=modo==='pedido'?0:pend;
   $('pMonto').value=sug.toFixed(2);
-  $('pPres').innerHTML=(modo==='pedido'?[['50%',r2(total*.5)],['70%',r2(total*.7)],['Total',total]]:[['Saldo completo',pend],['Mitad',r2(pend/2)]])
+  $('pPres').innerHTML=(modo==='pedido'?[['Sin pago',0],['50%',r2(total*.5)],['Total',total]]:[['Saldo completo',pend],['Mitad',r2(pend/2)]])
     .map(([l,v])=>`<button type="button" class="sm" data-m="${v}">${l} · ${mx(v)}</button>`).join('');
   $('pFecha').value=hoyISO();$('pRef').value='';$('pErr').hidden=true;
   $('pExtra').hidden=modo!=='pedido';$('pEntrega').value='';$('pNotas').value=modo==='pedido'?(obj.notas||''):'';
@@ -968,28 +898,6 @@ function pdfBanco(doc,x,y,w,ref){
   doc.setFont(PF,'normal'); doc.setFontSize(8.5); doc.setTextColor(...C.mut); doc.text(ref,x+14,y+92);
   return h;
 }
-// Sección "Propuesta visual": 1 imagen grande, o 2 por renglón
-function pdfMockups(k,list){
-  if(!list.length)return;
-  const {doc,L,R,H}=k, W=R-L, gap=14, fondo=H-60, col=list.length===1?1:2, cw=(W-gap*(col-1))/col, maxH=list.length===1?330:220;
-  const titulo=()=>{doc.setFont(PF,'bold');doc.setFontSize(10);doc.setTextColor(...C.teal);doc.text('Propuesta visual (mockup)',L,k.y);k.y+=12};
-  k.y+=30;
-  if(k.y+maxH+40>fondo){doc.addPage();k.y=64}
-  titulo();
-  for(let i=0;i<list.length;i+=col){
-    const fila=list.slice(i,i+col);
-    const alto=Math.min(maxH,Math.max(...fila.map(m=>cw*m.h/m.w)));
-    if(k.y+alto+24>fondo){doc.addPage();k.y=64;titulo()}
-    fila.forEach((m,j)=>{
-      const x0=L+j*(cw+gap), r=Math.min((cw-16)/m.w,(alto-16)/m.h), w=m.w*r, h=m.h*r;
-      doc.setFillColor(248,250,249); doc.setDrawColor(226,232,230); doc.setLineWidth(.8); doc.roundedRect(x0,k.y,cw,alto,2,2,'FD');
-      try{doc.addImage(m.src,m.fmt||'JPEG',x0+(cw-w)/2,k.y+(alto-h)/2,w,h,undefined,'FAST')}catch(e){}
-    });
-    k.y+=alto+gap;
-  }
-  doc.setFont(PF,'normal');doc.setFontSize(8.5);doc.setTextColor(...C.mut);
-  doc.text('Imagen ilustrativa. Los colores y medidas finales pueden variar ligeramente en la producción.',L,k.y+2); k.y+=14;
-}
 function pdfCotizacion(d){
   const f=d.fecha?deISO(d.fecha):new Date(), vig=new Date(f); vig.setDate(vig.getDate()+(d.vig||15));
   const k=pdfBase('COTIZACIÓN',[`Folio: ${d.folio}`,`Fecha: ${fecha(f)}`,`Vigencia: ${fecha(vig)}`],d.cliente,d.items);
@@ -997,18 +905,15 @@ function pdfCotizacion(d){
   if(k.y>k.H-300){doc.addPage();k.y=64}
   if(EMPRESA.clabe)pdfBanco(doc,L,k.y-8,R-230-28-L,`Referencia: ${d.folio}`);
   const row=pdfTotales(k,t,d.iva);
-  row('Anticipo 50%',mx(t.ant),true); row('Saldo 50%',mx(t.sal));
   k.y+=18;
-  doc.setFillColor(232,239,248); doc.roundedRect(L,k.y,R-L,78,2,2,'F');
-  doc.setFillColor(...C.teal); doc.rect(L,k.y,4,78,'F');
+  doc.setFillColor(232,239,248); doc.roundedRect(L,k.y,R-L,64,2,2,'F');
+  doc.setFillColor(...C.teal); doc.rect(L,k.y,4,64,'F');
   doc.setFont(PF,'bold'); doc.setFontSize(10); doc.setTextColor(...C.teal); doc.text('Condiciones',L+16,k.y+21);
   doc.setFont(PF,'normal'); doc.setTextColor(...C.ink);
-  doc.text('• Se requiere el 50% de anticipo para apartar el pedido.',L+16,k.y+39);
-  doc.text('• Precios sujetos a disponibilidad al confirmar.',L+16,k.y+53);
-  doc.text(`• Precios en pesos mexicanos ${d.iva?'con IVA incluido.':'sin IVA. Si requiere factura se suma el 16% de IVA.'}`,L+16,k.y+67);
-  k.y+=78;
+  doc.text('• Precios sujetos a disponibilidad al confirmar.',L+16,k.y+39);
+  doc.text(`• Precios en pesos mexicanos ${d.iva?'con IVA incluido.':'sin IVA. Si requiere factura se suma el 16% de IVA.'}`,L+16,k.y+53);
+  k.y+=64;
   if(d.notas){doc.setFontSize(9);const n=doc.splitTextToSize('Notas: '+d.notas,R-L);k.y+=18;if(k.y+n.length*12>k.H-70){doc.addPage();k.y=64}doc.text(n,L,k.y);k.y+=n.length*12}
-  pdfMockups(k,d.mockups||[]);
   pdfPie(doc,k.W,k.H,L,R); return doc;
 }
 function pdfNota(p){
@@ -1085,6 +990,7 @@ $('pdf').addEventListener('click',()=>{if(items.length)descargarPdf(()=>pdfCotiz
 
 document.querySelectorAll('.brandLogo').forEach(i=>i.src=LOGO);
 $('qty').value=qty[prod];
+try{localStorage.removeItem(PFX+'mock')}catch(e){}
 contar(); ruta(); renderCfg(); renderQuote();
 // Si se publica una versión nueva mientras la página está abierta, avisar para recargar
 const VER=document.documentElement.dataset.ver;
