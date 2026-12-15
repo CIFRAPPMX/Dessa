@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="interno" data-ver="20261215010000">
+<html lang="es" data-modo="interno" data-ver="20261215011000">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -334,6 +334,10 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-
  .prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
  #dPres{flex-wrap:nowrap}
 }
+#compra{margin-top:18px}
+#listCompra input{width:92px;text-align:right;min-height:40px;padding:6px 10px}
+.ctot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 18px;background:var(--navy);color:#fff;border-top:4px solid var(--ye)}
+.ctot b{font-size:22px;margin-left:6px}.ctot small{display:block;opacity:.8;font-size:12px}
 </style>
 </head>
 <body>
@@ -455,6 +459,11 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-
     <div id="listPed"></div>
     <div class="backup">Se guardan en este navegador. Haz un respaldo de vez en cuando:
       <button class="sm" data-act="exp">Exportar respaldo</button><button class="sm" data-act="imp">Importar respaldo</button></div>
+  </div>
+  <div class="panel" id="compra">
+    <div class="lh"><h2>Mercancía por comprar</h2></div>
+    <p class="hint">Suma las piezas de los pedidos en producción. Anota lo que ya tienes y, si quieres, tu costo de compra.</p>
+    <div id="listCompra"></div>
   </div>
 </section>
 <input type="file" id="impFile" accept=".json,application/json" hidden>
@@ -713,7 +722,30 @@ function renderCots(){
       <td data-l="Estado">${p?`<span class="st p">Pedido ${esc(p.num)}</span>`:'<span class="st">Cotización</span>'}</td>
       <td><div class="acts">${acc('abrir',c.id,'Abrir')}${acc('pdfCot',c.id,'PDF')}${p?acc('verPed',p.id,'Ver pedido'):acc('aPedido',c.id,'Convertir en pedido','pri')}${acc('delCot',c.id,'Eliminar','del')}</div></td></tr>`}).join('')}</tbody></table>`;
 }
+let compra=store.get('compra',{});  // por producto: {hay, costo}
+function porComprar(){
+  const m={};
+  peds.filter(p=>p.estado!=='entregado').forEach(p=>p.items.forEach(i=>{m[i.desc]=(m[i.desc]||0)+(+i.q||0)}));
+  return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'es'));
+}
+const calcCompra=(d,q)=>{const c=compra[d]||{},n=Math.max(0,q-Math.max(0,+c.hay||0));return {n,imp:r2(n*Math.max(0,+c.costo||0))}};
+function sumaCompra(){
+  let piezas=0,tot=0,sinCosto=0;
+  porComprar().forEach(([d,q],k)=>{const r=calcCompra(d,q);piezas+=r.n;tot+=r.imp;if(r.n&&!(+(compra[d]||{}).costo>0))sinCosto++;
+    const tr=document.querySelector(`#listCompra tr[data-k="${k}"]`);if(tr){tr.querySelector('.cn').textContent=r.n;tr.querySelector('.ci').textContent=mx(r.imp)}});
+  if($('cTot'))$('cTot').innerHTML=`<span>Comprar <b>${piezas}</b> pieza${piezas===1?'':'s'}</span><span>Inversión <b>${mx(tot)}</b>${sinCosto?`<small>Falta costo en ${sinCosto} producto${sinCosto===1?'':'s'}</small>`:''}</span>`;
+}
+function renderCompra(){
+  const l=porComprar();
+  if(!l.length){$('listCompra').innerHTML='<div class="empty"><span>No hay pedidos en producción.</span></div>';return}
+  const inp=(d,k,t)=>`<input type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-d="${esc(d)}" data-c="${k}" value="${esc((compra[d]||{})[k]??'')}" aria-label="${t} de ${esc(d)}">`;
+  $('listCompra').innerHTML=`<table class="list"><thead><tr><th>Producto</th><th class="n">Pedido</th><th class="n">Ya tengo</th><th class="n">Comprar</th><th class="n">Costo c/u</th><th class="n">Importe</th></tr></thead><tbody>${l.map(([d,q],k)=>`<tr data-k="${k}"><td data-l="Producto"><b>${esc(d)}</b></td><td data-l="Pedido" class="n">${q}</td><td data-l="Ya tengo" class="n">${inp(d,'hay','Existencia')}</td><td data-l="Comprar" class="n"><b class="cn"></b></td><td data-l="Costo c/u" class="n">${inp(d,'costo','Costo')}</td><td data-l="Importe" class="n ci"></td></tr>`).join('')}</tbody></table><div class="ctot" id="cTot"></div>`;
+  sumaCompra();
+}
+$('listCompra').addEventListener('input',e=>{const t=e.target;if(!t.dataset.c)return;const d=t.dataset.d;compra[d]={...compra[d],[t.dataset.c]:t.value};store.set('compra',compra);sumaCompra()});
+
 function renderPeds(){
+  renderCompra();
   const q=$('qPed').value.trim().toLowerCase();
   const list=peds.filter(p=>!q||`${p.num} ${p.folio} ${p.cliente.n} ${p.cliente.co}`.toLowerCase().includes(q));
   const porCobrar=r2(peds.reduce((a,p)=>a+Math.max(0,saldo(p)),0)),cobrado=r2(peds.reduce((a,p)=>a+pagado(p),0)),enProd=peds.filter(p=>p.estado!=='entregado').length;
@@ -797,7 +829,7 @@ $('dlgForm').addEventListener('submit',e=>{
 
 /* ---------- Respaldo ---------- */
 function exportar(){
-  const data=JSON.stringify({app:'cotizador-dessa',version:1,exportado:new Date().toISOString(),cotizaciones:cots,pedidos:peds},null,1);
+  const data=JSON.stringify({app:'cotizador-dessa',version:1,exportado:new Date().toISOString(),cotizaciones:cots,pedidos:peds,compra},null,1);
   descargar(`respaldo-dessa-${ymd(new Date())}.json`,new Blob([data],{type:'application/json'}));
 }
 $('impFile').addEventListener('change',async()=>{
@@ -807,7 +839,7 @@ $('impFile').addEventListener('change',async()=>{
     if(!d||!Array.isArray(d.cotizaciones)||!Array.isArray(d.pedidos))throw 0;
     const ok=x=>x&&typeof x.id==='string'&&Array.isArray(x.items)&&x.cliente;
     let n=0;const unir=(dst,src)=>src.filter(ok).forEach(x=>{const i=dst.findIndex(y=>y.id===x.id);if(i>=0)dst[i]=x;else dst.push(x);n++});
-    unir(cots,d.cotizaciones);unir(peds,d.pedidos);
+    unir(cots,d.cotizaciones);unir(peds,d.pedidos);if(d.compra){compra={...compra,...d.compra};store.set('compra',compra)}
     ordenar();guardarLocal();ruta();renderQuote();toast(`Respaldo importado: ${n} registros`);
   }catch(e){toast('Ese archivo no es un respaldo válido del cotizador')}
 });
