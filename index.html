@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="interno" data-ver="20261215020500">
+<html lang="es" data-modo="interno" data-ver="20261215031000">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -338,6 +338,11 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-
 #listCompra input{width:92px;text-align:right;min-height:40px;padding:6px 10px}
 .ctot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 18px;background:var(--navy);color:#fff;border-top:4px solid var(--ye)}
 .ctot b{font-size:22px;margin-left:6px}.ctot small{display:block;opacity:.8;font-size:12px}
+#util{margin-top:18px}
+.ub{margin:12px 0}.ub div{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.ub i{display:block;height:12px;background:var(--btn)}.ub i.c{background:var(--ye)}
+.uu{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:14px 0 8px;padding:14px 18px;background:var(--navy);color:#fff;border-top:4px solid var(--ye)}
+.uu b{font-size:24px}.uu small{width:100%;opacity:.85}.uu.neg{background:#8c1c13}.uu.falta b{font-size:17px}
 </style>
 </head>
 <body>
@@ -464,6 +469,11 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-
     <div id="listPed"></div>
     <div class="backup">Se guardan en este navegador. Haz un respaldo de vez en cuando:
       <button class="sm" data-act="exp">Exportar respaldo</button><button class="sm" data-act="imp">Importar respaldo</button></div>
+  </div>
+  <div class="panel" id="util">
+    <div class="lh"><h2>Cobro contra compra</h2></div>
+    <p class="hint">Pedidos en producción. No incluye IVA ni envío.</p>
+    <div id="utilBox"></div>
   </div>
   <div class="panel" id="compra">
     <div class="lh"><h2>Mercancía por comprar</h2></div>
@@ -744,14 +754,28 @@ function sumaCompra(){
     const tr=document.querySelector(`#listCompra tr[data-k="${k}"]`);if(tr){tr.querySelector('.cn').textContent=r.n;tr.querySelector('.ci').textContent=mx(r.imp)}});
   if($('cTot'))$('cTot').innerHTML=`<span>Comprar <b>${piezas}</b> pieza${piezas===1?'':'s'}</span><span>Inversión <b>${mx(tot)}</b>${sinCosto?`<small>Falta costo en ${sinCosto} producto${sinCosto===1?'':'s'}</small>`:''}</span>`;
 }
+function renderUtil(){
+  const act=peds.filter(p=>p.estado!=='entregado');
+  if(!act.length){$('utilBox').innerHTML='<div class="empty"><span>No hay pedidos en producción.</span></div>';return}
+  let venta=0,costo=0,compraPend=0,porCobrar=0; const sin=new Set();
+  act.forEach(p=>{const t=totalsOf(p.items,p.iva,p.desc,p.envio);venta=r2(venta+t.sub-t.desc);porCobrar=r2(porCobrar+Math.max(0,saldo(p)))});
+  porComprar().forEach(([d,q])=>{const c=Math.max(0,+(compra[d]||{}).costo||0);if(!c)sin.add(d);costo=r2(costo+q*c);compraPend=r2(compraPend+calcCompra(d,q).imp)});
+  const u=r2(venta-costo),falta=sin.size>0,max=Math.max(venta,costo,1);
+  const barra=(n,v,cl)=>`<div class="ub"><div><span>${n}</span><b>${mx(v)}</b></div><i class="${cl}" style="width:${Math.round(v/max*100)}%"></i></div>`;
+  $('utilBox').innerHTML=barra('Se cobra (venta)',venta,'v')+barra('Cuesta la mercancía',costo,'c')
+    +(falta?`<div class="uu falta"><span>Utilidad</span><b>Falta información</b><small>Anota el costo c/u de ${sin.size} producto${sin.size===1?'':'s'} en la lista de abajo.</small></div>`
+      :`<div class="uu${u<0?' neg':''}"><span>${u<0?'Pérdida':'Utilidad'}</span><b>${mx(u)}</b><small>${venta>0?Math.round(u/venta*100)+'% de la venta':''}</small></div>`)
+    +`<p class="hint">Todavía te falta cobrar ${mx(porCobrar)} (con IVA y envío, si aplican) y comprar ${mx(compraPend)} de mercancía.</p>`;
+}
 function renderCompra(){
+  renderUtil();
   const l=porComprar();
   if(!l.length){$('listCompra').innerHTML='<div class="empty"><span>No hay pedidos en producción.</span></div>';return}
   const inp=(d,k,t)=>`<input type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-d="${esc(d)}" data-c="${k}" value="${esc((compra[d]||{})[k]??'')}" aria-label="${t} de ${esc(d)}">`;
   $('listCompra').innerHTML=`<table class="list"><thead><tr><th>Producto</th><th class="n">Pedido</th><th class="n">Ya tengo</th><th class="n">Comprar</th><th class="n">Costo c/u</th><th class="n">Importe</th></tr></thead><tbody>${l.map(([d,q],k)=>`<tr data-k="${k}"><td data-l="Producto"><b>${esc(d)}</b></td><td data-l="Pedido" class="n">${q}</td><td data-l="Ya tengo" class="n">${inp(d,'hay','Existencia')}</td><td data-l="Comprar" class="n"><b class="cn"></b></td><td data-l="Costo c/u" class="n">${inp(d,'costo','Costo')}</td><td data-l="Importe" class="n ci"></td></tr>`).join('')}</tbody></table><div class="ctot" id="cTot"></div>`;
   sumaCompra();
 }
-$('listCompra').addEventListener('input',e=>{const t=e.target;if(!t.dataset.c)return;const d=t.dataset.d;compra[d]={...compra[d],[t.dataset.c]:t.value};store.set('compra',compra);sumaCompra()});
+$('listCompra').addEventListener('input',e=>{const t=e.target;if(!t.dataset.c)return;const d=t.dataset.d;compra[d]={...compra[d],[t.dataset.c]:t.value};store.set('compra',compra);sumaCompra();renderUtil()});
 
 function renderPeds(){
   renderCompra();
