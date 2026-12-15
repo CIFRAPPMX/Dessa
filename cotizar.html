@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="publico" data-ver="20261215031000">
+<html lang="es" data-modo="publico" data-ver="20261215031500">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -472,7 +472,7 @@ button,.sm,input,select,textarea,#notas,.panel,.stage,.step,.desc,.notes{border-
   </div>
   <div class="panel" id="util">
     <div class="lh"><h2>Cobro contra compra</h2></div>
-    <p class="hint">Pedidos en producción. No incluye IVA ni envío.</p>
+    <p class="hint">Pedidos en producción. Los envíos cuentan como utilidad; no incluye IVA.</p>
     <div id="utilBox"></div>
   </div>
   <div class="panel" id="compra">
@@ -757,15 +757,15 @@ function sumaCompra(){
 function renderUtil(){
   const act=peds.filter(p=>p.estado!=='entregado');
   if(!act.length){$('utilBox').innerHTML='<div class="empty"><span>No hay pedidos en producción.</span></div>';return}
-  let venta=0,costo=0,compraPend=0,porCobrar=0; const sin=new Set();
-  act.forEach(p=>{const t=totalsOf(p.items,p.iva,p.desc,p.envio);venta=r2(venta+t.sub-t.desc);porCobrar=r2(porCobrar+Math.max(0,saldo(p)))});
+  let venta=0,envios=0,costo=0,compraPend=0,porCobrar=0; const sin=new Set();
+  act.forEach(p=>{const t=totalsOf(p.items,p.iva,p.desc,p.envio);venta=r2(venta+t.sub-t.desc);envios=r2(envios+t.env);porCobrar=r2(porCobrar+Math.max(0,saldo(p)))});
   porComprar().forEach(([d,q])=>{const c=Math.max(0,+(compra[d]||{}).costo||0);if(!c)sin.add(d);costo=r2(costo+q*c);compraPend=r2(compraPend+calcCompra(d,q).imp)});
-  const u=r2(venta-costo),falta=sin.size>0,max=Math.max(venta,costo,1);
+  const ingreso=r2(venta+envios),u=r2(ingreso-costo),falta=sin.size>0,max=Math.max(venta,envios,costo,1);
   const barra=(n,v,cl)=>`<div class="ub"><div><span>${n}</span><b>${mx(v)}</b></div><i class="${cl}" style="width:${Math.round(v/max*100)}%"></i></div>`;
-  $('utilBox').innerHTML=barra('Se cobra (venta)',venta,'v')+barra('Cuesta la mercancía',costo,'c')
+  $('utilBox').innerHTML=barra('Se cobra (venta)',venta,'v')+barra('Envíos cobrados',envios,'v')+barra('Cuesta la mercancía',costo,'c')
     +(falta?`<div class="uu falta"><span>Utilidad</span><b>Falta información</b><small>Anota el costo c/u de ${sin.size} producto${sin.size===1?'':'s'} en la lista de abajo.</small></div>`
-      :`<div class="uu${u<0?' neg':''}"><span>${u<0?'Pérdida':'Utilidad'}</span><b>${mx(u)}</b><small>${venta>0?Math.round(u/venta*100)+'% de la venta':''}</small></div>`)
-    +`<p class="hint">Todavía te falta cobrar ${mx(porCobrar)} (con IVA y envío, si aplican) y comprar ${mx(compraPend)} de mercancía.</p>`;
+      :`<div class="uu${u<0?' neg':''}"><span>${u<0?'Pérdida':'Utilidad'}</span><b>${mx(u)}</b><small>${ingreso>0?Math.round(u/ingreso*100)+'% de lo cobrado':''}</small></div>`)
+    +`<p class="hint">Todavía te falta cobrar ${mx(porCobrar)} (con IVA, si aplica) y comprar ${mx(compraPend)} de mercancía.</p>`;
 }
 function renderCompra(){
   renderUtil();
